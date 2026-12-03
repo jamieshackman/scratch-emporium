@@ -17,8 +17,8 @@ const CONFIG = {
   BUSINESS_NAME: 'Scratch Emporium',
   TIMEZONE: 'Europe/London',
   ADMIN_EMAIL: '',            // where new-booking alerts go. Blank = the account running the script
-  SITE_URL: '',               // e.g. https://www.scratchemporium.co.uk (used in emails)
-  ADDRESS: '[ADDRESS], London', // shown in confirmation emails
+  SITE_URL: 'https://jamieshackman.github.io/scratch-emporium', // swap for your own domain once connected
+  ADDRESS: 'London',         // shown in confirmation emails — full address once you have premises
 
   BOOKINGS_OPEN: false,       // false = site shows "register interest" only. Set true once licensed.
   REQUIRE_PAYMENT: false,     // true = client pays via Stripe before the booking is confirmed
