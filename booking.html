@@ -16,7 +16,7 @@ a{color:var(--ink)}a:hover{color:var(--red)}
 .page{max-width:1100px;margin:0 auto;background:#fff;padding:40px 5% 64px}
 .top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding-bottom:24px;border-bottom:2px solid var(--ink)}
 .logo{position:relative;font-family:'Archivo Black',sans-serif;font-size:28px;color:var(--red);text-decoration:none;line-height:1;padding-top:14px}
-.logo span{position:absolute;top:-6px;left:2px;font-family:'Neonderthaw',cursive;font-size:22px;color:#FFF1F0;text-shadow:0 0 2px var(--red),0 0 6px var(--red),0 0 14px var(--red)}
+.logo span{position:absolute;top:-10px;left:0;font-family:'Neonderthaw',cursive;font-size:24px;color:#FF2D22;text-shadow:0 0 1px #FF2D22,0 0 6px rgba(255,45,34,.5),0 0 14px rgba(255,45,34,.3)}
 h1{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:clamp(40px,7vw,88px);line-height:.95;color:var(--red);margin:48px 0 8px}
 h2{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:24px;margin:40px 0 16px}
 .lead{max-width:560px;font-weight:600;margin:0}
@@ -55,7 +55,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin
 </div>
 
 <h1>BOOK YOUR<br>SCRATCH</h1>
-<p class="lead">One room. One guest. Pick your treatment and a time that’s free — it’s live from our diary.</p>
+<p class="lead" id="lead">One room. One guest. By appointment only.</p>
 
 <p id="status" class="msg" role="status" aria-live="polite" hidden></p>
 
@@ -252,7 +252,7 @@ $('enqForm').onsubmit = async (ev) => {
   try {
     state.cfg = await api({ action: 'config' });
     if (!state.cfg.ok) throw new Error(state.cfg.error);
-    if (state.cfg.bookingsOpen) { $('booking').hidden = false; renderTreatments(); setupDate(); }
+    if (state.cfg.bookingsOpen) { $('lead').textContent = 'One room. One guest. Pick your treatment and a time that’s free — it’s live from our diary.'; $('booking').hidden = false; renderTreatments(); setupDate(); }
     showEnquiry(state.cfg.bookingsOpen);
   } catch (e) { status('Booking is temporarily unavailable — please try again soon.'); showEnquiry(false); }
 })();
