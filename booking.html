@@ -43,8 +43,10 @@ input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{out
 .msg{padding:16px 20px;border-left:4px solid var(--red);background:#FFF4F3;margin:24px 0;font-weight:600}
 .hp{position:absolute;left:-9999px}
 [hidden]{display:none!important}
+html.embed body{background:#fff}html.embed .frame{padding:0}html.embed .page{max-width:none;padding:0 2px 8px}html.embed .top,html.embed h1,html.embed footer,html.embed #done .btn{display:none}
 footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:64px;padding-top:24px;border-top:2px solid var(--ink);font-size:14px;color:var(--grey)}
 </style>
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 </head>
 <body>
 <div class="frame"><main class="page">
@@ -131,6 +133,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx7Op1TyfZCImoo_gPvYBu_
 const $ = (id) => document.getElementById(id);
 const state = { treatment: null, date: null, time: null, cfg: null };
 const status = (text) => { $('status').textContent = text; $('status').hidden = !text; };
+const EMBED = document.documentElement.classList.contains('embed');
+/* Embedded in another site (e.g. Love Shack's Self Love Shack page): tell the parent page our height and when to scroll up */
+const toParent = (msg) => { if (EMBED && window.parent !== window) window.parent.postMessage(Object.assign({ source: 'scratch-emporium' }, msg), '*'); };
+const scrollUp = () => EMBED ? toParent({ type: 'top' }) : window.scrollTo({ top: 0, behavior: 'smooth' });
+if (EMBED && 'ResizeObserver' in window) new ResizeObserver(() => toParent({ type: 'height', h: document.documentElement.scrollHeight })).observe(document.body);
 const money = (p) => p ? '£' + (p / 100).toFixed(p % 100 ? 2 : 0) : '';
 
 async function api(params) {
@@ -220,11 +227,15 @@ $('step-details').onsubmit = async (ev) => {
     if (!res.ok) throw new Error(res.error);
     if (res.paymentUrl) {
       status('Holding your slot for ' + res.holdMinutes + ' minutes — taking you to secure payment…');
+      if (EMBED) { /* card payment pages can't load inside a frame, so open it full-window */
+        const a = document.createElement('a'); a.className = 'btn'; a.href = res.paymentUrl; a.target = '_top'; a.textContent = 'Continue to secure payment';
+        btn.replaceWith(a); status('Holding your slot for ' + res.holdMinutes + ' minutes — tap below to pay securely.'); return;
+      }
       location.href = res.paymentUrl; return;
     }
     $('booking').hidden = true; $('enquiry').hidden = true; $('done').hidden = false;
     $('doneText').textContent = state.treatment.name + ', ' + res.when + '. Your reference is ' + res.id + '.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollUp();
   } catch (e) {
     status(e.message || 'Something went wrong — please try again.');
     if (/gone/i.test(e.message)) loadSlots();
@@ -241,7 +252,7 @@ $('enqForm').onsubmit = async (ev) => {
       type: f.type.value, message: f.message.value, website: f.website.value });
     if (!res.ok) throw new Error(res.error);
     f.reset(); status('Thanks — we’ve got your message and sent you a confirmation email.');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollUp();
   } catch (e) { status(e.message || 'Something went wrong — please try again.'); }
   finally { btn.disabled = false; }
 };
